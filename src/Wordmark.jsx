@@ -5,8 +5,8 @@ const PATHS = ["M 20.008 108.750 C 20.016 174.680, 20.556 187.857, 23.645 197.50
 
 export default function Wordmark({ className, label = 'UrbanEdge' }) {
   return (
-    <svg className={className} viewBox="20 43 1845 265" role="img" aria-label={label} fill="currentColor">
-      {PATHS.map((d, i) => (<path key={i} d={d} />))}
+    <svg className={className} viewBox="20 43 1845 265" role="img" aria-label={label} fill="currentColor" fillRule="evenodd">
+      {PATHS.map((d, i) => (<path key={i} d={d} fillRule="evenodd" />))}
     </svg>
   );
 }
