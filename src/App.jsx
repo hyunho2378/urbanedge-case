@@ -2,9 +2,9 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useReveal } from './motion.js';
 import Wordmark from './Wordmark.jsx';
 import {
-  LIVE, DETAIL, SERVICE_ROWS, OVERVIEW_ROWS, ASIS, OWNER_BLOCK, OWNER_OPEN, INSIGHTS,
-  PLATFORMS, ISO_NOTES, COMPARE, EMO_ASIS, EMO_TOBE, N_WEB, N_MAP, N_IG, N_SIGN, N_KIOSK, N_POSTER_K,
-  N_POSTER_R, N_FRAMES, N_SAVE, N_DASH, N_DASH2, N_PRICE, N_FRAMEADD, TOBE, BP_STEPS, BP_ROWS, TEST_CRIT,
+  LIVE, ASIS, OWNER_BLOCK, OWNER_OPEN, INSIGHTS, PLATFORMS, ISO_NOTES, COMPARE, EMO_ASIS, EMO_TOBE,
+  N_WEB, N_IG, N_SIGN, N_KIOSK, N_POSTER_K, N_POSTER_R, N_FRAMES, N_SAVE, N_DASH, N_DASH2, N_PRICE, N_FRAMEADD,
+  TOBE, BP_STEPS, BP_ROWS, TEST_CRIT, OVERVIEW_FACTS, FINDINGS, STEPS_FIND, STEPS_ORDER, BANDS, VISUAL,
 } from './data.js';
 
 const IMG = (n) => `${import.meta.env.BASE_URL}img/${n}.jpg`;
@@ -22,9 +22,9 @@ function useMedia(q) {
   return m;
 }
 
-/* ===== 화면 주석: 점과 실선으로 요소를 가리키는 카드 =====
-   넓은 화면에서는 화면 양옆 카드에 실선을 긋고, 좁은 화면에서는 번호 목록으로 바꾼다. */
-function Annotated({ src, alt, notes, w = 720, mode = 'side', ratio, tone = 'light', eager }) {
+/* ===== 화면 주석: 화면 요소에서 곧게 뻗은 선과 짧은 설명 =====
+   넓은 화면에서는 화면 양옆으로 꺾임이 적은 직각 선을 긋고, 좁은 화면에서는 번호 목록으로 바꾼다. */
+function Annotated({ src, alt, notes, w = 760, mode = 'side', ratio, eager }) {
   const wide = useMedia('(min-width: 1100px)');
   const side = wide && mode === 'side';
   const wrap = useRef(null);
@@ -48,13 +48,14 @@ function Annotated({ src, alt, notes, w = 720, mode = 'side', ratio, tone = 'lig
       let maxB = ir.bottom - wr.top;
       ['l', 'r'].forEach((s) => {
         let prev = -Infinity;
-        res.filter((r) => r.side === s).sort((a, b) => a.py - b.py).forEach((r) => {
-          r.top = Math.max(r.py - r.h / 2, prev + 16, 0);
+        res.filter((r) => r.side === s).sort((a, b) => a.py - b.py).forEach((r, rank) => {
+          r.top = Math.max(r.py - r.h / 2, prev + 14, 0);
+          r.rank = rank;
           prev = r.top + r.h;
           maxB = Math.max(maxB, prev);
         });
       });
-      setLay({ res, W: wr.width, extra: Math.max(0, maxB - (ir.bottom - wr.top)), cardW: cards[0].offsetWidth });
+      setLay({ res, W: wr.width, extra: Math.max(0, maxB - (ir.bottom - wr.top)), cardW: cards[0].offsetWidth, imgL: ir.left - wr.left, imgR: ir.right - wr.left });
     };
     calc();
     const ro = new ResizeObserver(calc);
@@ -65,7 +66,7 @@ function Annotated({ src, alt, notes, w = 720, mode = 'side', ratio, tone = 'lig
   }, [side, src, notes]);
 
   return (
-    <div className={`an ${side ? 'is-side' : 'is-list'} ${!side && w <= 420 ? 'beside' : ''} ${tone}`} ref={wrap} style={side && lay ? { paddingBottom: lay.extra } : undefined}>
+    <div className={`an ${side ? 'is-side' : 'is-list'} ${!side && w <= 420 ? 'beside' : ''}`} ref={wrap} style={side && lay ? { paddingBottom: lay.extra } : undefined}>
       <div className="an-img" style={{ '--w': `${w}px` }}>
         <img ref={img} src={IMG(src)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async"
           style={ratio ? { aspectRatio: ratio, objectFit: 'cover', objectPosition: 'top' } : undefined} />
@@ -75,8 +76,7 @@ function Annotated({ src, alt, notes, w = 720, mode = 'side', ratio, tone = 'lig
       {side && items.map((n, k) => {
         const r = lay && lay.res[k];
         return (
-          <div key={k} data-card className={`an-card ${n.side}`}
-            style={r ? { top: r.top, opacity: 1 } : { top: 0, opacity: 0 }}>
+          <div key={k} data-card className={`an-card ${n.side}`} style={r ? { top: r.top, opacity: 1 } : { top: 0, opacity: 0 }}>
             <p className="an-t"><span>{k + 1}</span>{n.t}</p>
             <p className="an-b">{n.b}</p>
           </div>
@@ -85,11 +85,15 @@ function Annotated({ src, alt, notes, w = 720, mode = 'side', ratio, tone = 'lig
       {side && lay && (
         <svg className="an-lines" width={lay.W} height="100%" aria-hidden="true">
           {lay.res.map((r) => {
-            const ex = r.side === 'l' ? lay.cardW : lay.W - lay.cardW;
+            const left = r.side === 'l';
+            const ex = left ? lay.cardW + 10 : lay.W - lay.cardW - 10;
+            const gut = left ? lay.imgL - ex : ex - lay.imgR;
+            const xm = left ? ex + gut * 0.5 + (r.rank - 1) * 6 : ex - gut * 0.5 - (r.rank - 1) * 6;
+            const cy = r.top + 14;
             return (
               <g key={r.i}>
-                <line x1={r.px} y1={r.py} x2={ex} y2={r.top + r.h / 2} />
-                <circle cx={ex} cy={r.top + r.h / 2} r="4" />
+                <path d={`M ${r.px} ${r.py} H ${xm} V ${cy} H ${ex}`} />
+                <circle cx={ex} cy={cy} r="4" />
               </g>
             );
           })}
@@ -127,17 +131,47 @@ function Screen({ children, url, title, hint, label, ar = '16 / 10' }) {
   );
 }
 
-function Head({ label, title, lead, light }) {
+/* 구간 머리: 영문 라벨 → 두 줄 헤드라인(둘째 줄 강조) → 짧은 설명 */
+function Head({ label, l1, l2, desc, center }) {
   return (
-    <div className={`head ${light ? 'on-dark' : ''}`} data-rv>
+    <div className={`head ${center ? 'center' : ''}`} data-rv>
       <p className="eb">{label}</p>
-      <h2>{title}</h2>
-      {lead && <p className="lead">{lead}</p>}
+      <h2><span>{l1}</span> <span className="hl">{l2}</span></h2>
+      {desc && <p className="lead">{desc}</p>}
     </div>
   );
 }
 
-function Src({ children, light }) { return <p className={`srcline ${light ? 'light' : ''}`}>{children}</p>; }
+/* 장 전환 띠: 전폭 한 문장 */
+function Band({ tone, k }) {
+  const [label, text] = BANDS[k];
+  return (
+    <section className={`band ${tone}`}>
+      <div className="wrap" data-rv>
+        <p className="band-l">{label}</p>
+        <p className="band-t">{text}</p>
+      </div>
+    </section>
+  );
+}
+
+function Src({ children }) { return <p className="srcline">{children}</p>; }
+
+/* STEP 화면 가로 나열 */
+function Steps({ items, cols }) {
+  return (
+    <ol className="steps" style={{ '--cols': cols || items.length }} data-rv>
+      {items.map(([img, t, d], i) => (
+        <li key={img}>
+          <img src={IMG(img)} alt={`STEP ${i + 1} ${t}`} loading="lazy" decoding="async" />
+          <p className="st-k">STEP {i + 1}</p>
+          <p className="st-t">{t}</p>
+          <p className="st-d">{d}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 /* 감정선: 위쪽이 좋은 경험 */
 function Emo({ values, tone, label }) {
@@ -175,52 +209,55 @@ export default function App() {
       <Nav />
       <main ref={root}>
 
-        {/* ===== Intro ===== */}
-        <section id="intro" className="hero">
-          <div className="wrap hero-grid">
-            <div className="hero-text">
-              <h1 data-rv>외국인 여행자가 혼자 끝까지 찍고 가는 무인 사진관 <em>UrbanEdge</em></h1>
-              <p className="hero-sub" data-rv>경주 황리단길 무인 셀프 사진관의 외국인 고객 경험 재설계</p>
-              <div className="hero-btns" data-rv>
-                <a className="btn solid" href={LIVE.web} target="_blank" rel="noreferrer">웹 서비스</a>
-                <a className="btn line" href={LIVE.kiosk} target="_blank" rel="noreferrer">키오스크</a>
+        {/* ===== 표지: 브랜드 노랑 전면 ===== */}
+        <section id="intro" className="cover">
+          <div className="wrap cover-grid">
+            <div className="cover-text">
+              <h1 data-rv><Wordmark className="cover-mark" label="UrbanEdge" /></h1>
+              <p className="cover-t" data-rv>외국인 여행자 고객 경험 재설계</p>
+              <p className="cover-s" data-rv>경주 황리단길 무인 셀프 사진관</p>
+              <div className="cover-btns" data-rv>
+                <a className="btn line" href={LIVE.web} target="_blank" rel="noreferrer">웹 서비스</a>
+                <a className="btn white" href={LIVE.kiosk} target="_blank" rel="noreferrer">키오스크</a>
               </div>
             </div>
-            <img className="hero-photo" src={IMG('store-tall')} alt="황리단길 골목 모퉁이에 선 UrbanEdge 매장 외관" data-rv />
-          </div>
-        </section>
-
-        <section className="detail">
-          <div className="wrap">
-            <p className="eb">Project Detail</p>
-            <dl className="detail-grid">
-              {DETAIL.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
-            </dl>
-          </div>
-        </section>
-
-        {/* ===== Service ===== */}
-        <section className="sec white">
-          <div className="wrap">
-            <Head label="Service" title="경주 황리단길의 시대가 다른 방 세 개짜리 무인 셀프 사진관" />
-            <dl className="rows" data-rv>
-              {SERVICE_ROWS.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
-            </dl>
-            <div className="sub-head">
-              <Head label="Overview" title="지도에서 보이지 않고 방 앞에서도 안내를 받지 못한 사진관" />
+            <div className="cover-art" data-rv>
+              <img className="cover-photo" src={IMG('store-tall')} alt="황리단길 골목 모퉁이에 선 UrbanEdge 매장 외관" />
+              <img className="cover-web" src={IMG('n-web-hero')} alt="UrbanEdge 영문 웹 첫 화면" />
             </div>
-            <dl className="rows" data-rv>
-              {OVERVIEW_ROWS.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
+          </div>
+          <dl className="wrap cover-meta">
+            <div><dt>Period</dt><dd>2026. 10. 8. ~ 10. 9.</dd></div>
+            <div><dt>Program</dt><dd>2026 월드경주포럼 임팩트 캠퍼스 글로컬 프로그램</dd></div>
+            <div><dt>Place</dt><dd>경북 경주시 황리단길</dd></div>
+          </dl>
+        </section>
+
+        {/* ===== Overview: 왼쪽 사진 오른쪽 두 줄 헤드라인 ===== */}
+        <section className="sec white overview">
+          <div className="wrap ov-grid">
+            <img className="ov-img" src={IMG('entrance')} alt="셔터와 노란 경고 테이프가 있는 매장 입구" loading="lazy" data-rv />
+            <div className="ov-text">
+              <Head label="Overview" l1="경주 황리단길 골목 안의" l2="시대가 다른 방 세 개" desc="지하철 방과 노래방 방 그리고 레트로 방이 있는 무인 셀프 사진관" />
+              <dl className="facts" data-rv>
+                {OVERVIEW_FACTS.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
+              </dl>
+            </div>
+          </div>
+          <div className="wrap">
+            <dl className="finds" data-rv>
+              {FINDINGS.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
             </dl>
             <Src>{'출처: 네이버 플레이스와 현장 조사 자료\n데스크 리서치 화면 캡처(2026. 10. 4.~6.)\n현장 길거리 인터뷰와 운영사 인터뷰(2026. 10. 9.)'}</Src>
           </div>
         </section>
 
+        <Band tone="yellow" k="but" />
+
         {/* ===== As-Is ===== */}
         <section id="asis" className="sec dark asis">
           <div className="wrap">
-            <Head light label="As-Is Journey" title="외국인 여행자 마리가 다섯 접점에서 막힌 여정"
-              lead="26세 프랑스 여행자가 한국인 친구와 동행해 사전 검색 없이 황리단길에 도착" />
+            <Head label="As-Is Journey" l1="외국인 여행자 마리가" l2="다섯 접점에서 막힌 여정" desc="26세 프랑스 여행자가 한국인 친구와 동행해 사전 검색 없이 황리단길에 도착" />
             <div className="aj" data-rv>
               <div className="aj-emo"><Emo values={EMO_ASIS} tone="asis" label="고객 감정선" /></div>
               <div className="aj-grid">
@@ -243,7 +280,7 @@ export default function App() {
         {/* ===== Operator ===== */}
         <section className="sec white owner">
           <div className="wrap">
-            <Head label="Operator" title="프레임 한 장에도 외주를 거치는 운영" />
+            <Head label="Operator" l1="프레임 한 장에도" l2="외주를 거치는 운영" desc="운영사 인터뷰에서 확인한 막힌 지점과 열린 지점" />
             <div className="owner-two" data-rv>
               <div>
                 <p className="ot-k">막힌 지점</p>
@@ -261,23 +298,19 @@ export default function App() {
         {/* ===== Define ===== */}
         <section id="define" className="sec dark">
           <div className="wrap">
-            <Head light label="Define" title="여행자에게 보이지 않고 사장님 손으로 바꿀 수 없는 무인 사진관" />
+            <Head label="Define" l1="여행자에게 보이지 않고" l2="사장님 손으로 바꿀 수 없는 사진관" desc="조사에서 모은 인사이트 네 줄" />
             <ol className="ins" data-rv>
               {INSIGHTS.map((t, i) => (<li key={t}><span>{String(i + 1).padStart(2, '0')}</span><b>{t}</b></li>))}
             </ol>
-            <div className="hmw" data-rv>
-              <p className="hmw-k">How might we</p>
-              <p className="hmw-t">처음 온 외국인이 어반엣지를 찾아 시작 순서를 알고 사장님이 개발자 없이 프레임과 가격을 바꿀 수 있는 방법</p>
-            </div>
             <Src>출처: 인사이트와 문제 정의 정리(2026. 10.)</Src>
           </div>
         </section>
+        <Band tone="yellow" k="goal" />
 
         {/* ===== Concept ===== */}
         <section id="concept" className="sec white concept">
           <div className="wrap">
-            <Head label="Concept" title="방 세 개를 시대가 다른 세 승강장으로 이은 Time Platform"
-              lead="현재에서 1968년으로 거슬러 내려가는 세 개의 승강장" />
+            <Head label="Concept" l1="방 세 개를 시대가 다른" l2="세 승강장으로 이은 Time Platform" desc="현재에서 1968년으로 거슬러 내려가는 승강장 세 개" />
             <div className="plats">
               {PLATFORMS.map(([img, no, name, desc]) => (
                 <figure key={img} data-rv>
@@ -288,18 +321,42 @@ export default function App() {
             </div>
             <div className="iso-box" data-rv>
               <p className="iso-h">대합실에서 세 방으로 이어지는 동선</p>
-              <Annotated src="iso3d" alt="대합실과 지하철, 노래방, 레트로 방을 담은 어반엣지 매장의 아이소메트릭 3D 배치도" notes={ISO_NOTES} w={660} />
+              <Annotated src="iso3d" alt="대합실과 지하철, 노래방, 레트로 방을 담은 어반엣지 매장의 아이소메트릭 3D 배치도" notes={ISO_NOTES} w={640} />
             </div>
             <Src>출처: 3D 배치도와 피그마 콘셉트(2026. 10.). 방 사진은 매장 현장 사진</Src>
           </div>
         </section>
 
+        {/* ===== Visual System ===== */}
+        <section id="visual" className="sec dark visual">
+          <div className="wrap">
+            <Head label="Visual System" l1="노랑과 검정 두 색" l2="워드마크 하나와 서체 둘" desc="영문 웹과 키오스크가 같은 노랑과 검정을 사용" />
+            <div className="vs" data-rv>
+              <div className="vs-logo">
+                <div className="vs-y"><Wordmark label="UrbanEdge 검정 워드마크" /></div>
+                <div className="vs-b"><Wordmark label="UrbanEdge 흰색 워드마크" /></div>
+                <p className="vs-cap">Logo</p>
+              </div>
+              <div className="vs-color">
+                {VISUAL.colors.map(([n, hex, cls]) => (
+                  <div key={n} className={`sw ${cls}`}><b>{n}</b><span>{hex}</span></div>
+                ))}
+                <p className="vs-cap">Color</p>
+              </div>
+              <div className="vs-type">
+                <div className="ty-a"><p className="ty-n">Wanted Sans Variable</p><p className="ty-s">외국인 고객 경험 Aa 123</p></div>
+                <div className="ty-b"><p className="ty-n">Barlow Condensed</p><p className="ty-s">URBANEDGE METROGRAPHY</p></div>
+                <p className="vs-cap">Typography</p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <Band tone="yellow" k="tobe" />
+
         {/* ===== To-Be ===== */}
         <section id="tobe" className="sec white tobe">
           <div className="wrap">
-            <Head label="To-Be Journey" title="같은 다섯 접점에 새로 놓은 접점"
-              lead="찾기에서 저장까지 외국인이 혼자 끝까지 가도록 접점마다 새 화면과 사물을 배치" />
-
+            <Head label="To-Be Journey" l1="같은 다섯 접점에" l2="새로 놓은 접점" desc="찾기에서 저장까지 외국인이 혼자 끝까지 가도록 접점마다 새 화면과 사물을 배치" />
             <div className="cmp" data-rv>
               <div className="cmp-emo">
                 <Emo values={EMO_TOBE} tone="tobe" />
@@ -321,20 +378,12 @@ export default function App() {
             <div className={`tb ${s.key === 'enter' || s.key === 'shoot' ? 'dark' : ''}`} key={s.key} id={`tb-${s.key}`}>
               <div className="wrap">
                 <div className="tb-head" data-rv>
-                  <h3><span>{s.no}</span>{s.stage}</h3>
-                  <p className="tb-tag">{s.tag}</p>
-                </div>
-                <p className="tb-h" data-rv>{s.head}</p>
-                <div className="tb-txt" data-rv>
-                  <div>
-                    <p className="k">As-Is</p>
-                    <p className="v">{s.asis}</p>
+                  <p className="eb">{s.no} {s.en}</p>
+                  <h3><span>{s.l1}</span> <span className="hl">{s.l2}</span></h3>
+                  <div className="tb-as">
+                    <p><i>As-Is</i>{s.asis}</p>
+                    <p><i>To-Be</i>{s.tobe}</p>
                   </div>
-                  <div>
-                    <p className="k b">To-Be</p>
-                    <p className="v dk">{s.tobe}</p>
-                  </div>
-                  <ol>{s.list.map((t, i) => (<li key={t}><span>{i + 1}</span>{t}</li>))}</ol>
                 </div>
 
                 {s.key === 'find' && (
@@ -344,16 +393,11 @@ export default function App() {
                         <Annotated src="n-web-hero" alt="UrbanEdge 영문 웹 첫 화면, 방 이름과 시대, Directions 버튼, Time Platform 구역" notes={N_WEB} />
                       </Screen>
                     </div>
-                    <div className="pair" data-rv>
-                      <div>
-                        <p className="cap">영문 웹 위치 구역</p>
-                        <Annotated mode="list" src="n-web-location" alt="UrbanEdge 영문 웹의 Location 구역, 3D 지도와 Google Maps 버튼" notes={N_MAP} />
-                      </div>
-                      <div>
-                        <p className="cap">인스타그램 프로필 To-Be</p>
-                        <Annotated mode="list" src="ig-tobe" alt="영문 이름과 소개, 길찾기 버튼, 하이라이트 5종을 더한 인스타그램 프로필" notes={N_IG} w={260} />
-                      </div>
+                    <div className="tb-fig" data-rv>
+                      <p className="cap">인스타그램 프로필 To-Be</p>
+                      <Annotated src="ig-tobe" alt="영문 이름과 소개, 길찾기 버튼, 하이라이트 5종을 더한 인스타그램 프로필" notes={N_IG} w={300} />
                     </div>
+                    <Steps items={STEPS_FIND} />
                   </>
                 )}
 
@@ -368,11 +412,14 @@ export default function App() {
                 )}
 
                 {s.key === 'order' && (
-                  <div className="tb-fig" data-rv>
-                    <Screen url={LIVE.kiosk} title="UrbanEdge 키오스크" label="키오스크" ar="16 / 10" hint="키오스크 3대 운영 화면, 자동 운영 단추로 결제 시연">
-                      <Annotated src="n-kiosk-product" alt="UrbanEdge 키오스크 구성 선택 화면, 상품 4종과 가격" notes={N_KIOSK} />
-                    </Screen>
-                  </div>
+                  <>
+                    <div className="tb-fig" data-rv>
+                      <Screen url={LIVE.kiosk} title="UrbanEdge 키오스크" label="키오스크" ar="16 / 10" hint="키오스크 3대 운영 화면 자동 운영 단추로 결제 시연">
+                        <Annotated src="n-kiosk-product" alt="UrbanEdge 키오스크 구성 선택 화면, 상품 4종과 가격" notes={N_KIOSK} />
+                      </Screen>
+                    </div>
+                    <Steps items={STEPS_ORDER} />
+                  </>
                 )}
 
                 {s.key === 'shoot' && (
@@ -409,12 +456,13 @@ export default function App() {
           <div className="wrap"><Src>{'출처: 어반엣지 영문 웹과 키오스크 배포본(2026. 11. 26. 화면)\n피그마 프로토타입과 시안(2026. 10.)\n키오스크 인화 사진과 입간판 인물은 흐림 처리'}</Src></div>
         </section>
 
+        <Band tone="black" k="ops" />
+
         {/* ===== Operations ===== */}
         <section id="ops" className="sec white ops">
           <div className="wrap">
-            <Head label="Operations" title="사장님이 숫자로 읽고 직접 고치는 운영 화면"
-              lead="부스 현황과 시간대 매출과 프레임별 판매 확인 그리고 가격과 프레임 직접 변경" />
-            <div data-rv>
+            <Head label="Operations" l1="사장님이 숫자로 읽고" l2="직접 고치는 운영 화면" desc="부스 현황과 시간대 매출과 프레임별 판매 확인 그리고 가격과 프레임 직접 변경" />
+            <div className="tb-fig" data-rv>
               <Screen url={LIVE.kiosk} title="UrbanEdge 운영 대시보드" label="대시보드" ar="16 / 10" hint="자동 운영 단추를 누르면 부스 세 대가 결제하며 매출이 쌓임">
                 <Annotated src="n-dash-top" alt="부스별 현황, 시간대별 매출, 실시간 결제를 보여 주는 운영 대시보드 화면" notes={N_DASH} w={760} />
               </Screen>
@@ -432,11 +480,11 @@ export default function App() {
             <div className="pair" data-rv>
               <div>
                 <p className="cap">상품과 가격표</p>
-                <Annotated mode="list" src="n-ops-price" alt="상품 4종의 한글 이름, 영문 이름, 컷 수, 인화 장수, 가격, 판매 스위치를 고치는 화면" notes={N_PRICE} />
+                <Annotated mode="list" src="n-ops-price" alt="상품 4종의 한글 이름과 영문 이름과 컷 수와 인화 장수와 가격과 판매 스위치를 고치는 화면" notes={N_PRICE} />
               </div>
               <div>
                 <p className="cap">프레임 추가</p>
-                <Annotated mode="list" src="n-ops-frame" alt="이름과 배경색, 글자색, 컷 수를 골라 프레임을 추가하는 화면" notes={N_FRAMEADD} />
+                <Annotated mode="list" src="n-ops-frame" alt="이름과 배경색과 글자색과 컷 수를 골라 프레임을 추가하는 화면" notes={N_FRAMEADD} />
               </div>
             </div>
             <Src>{'출처: 어반엣지 키오스크 운영 화면 배포본(2026. 11. 26. 자동 운영 화면)\n키오스크 관리 프로그램 개발보고서(2026. 10. 9.)\n화면의 매출 숫자는 자동 운영 시연 값'}</Src>
@@ -446,9 +494,8 @@ export default function App() {
         {/* ===== Blueprint ===== */}
         <section id="blueprint" className="sec dark bp">
           <div className="wrap">
-            <Head light label="Service Blueprint" title="발견부터 저장까지 현장과 후방을 잇는 서비스 청사진"
-              lead="직원 부재 매장에서 첫 방문 외국인 일행의 지도 검색부터 사진 저장까지" />
-            <div className="bp-scroll" data-rv tabIndex={0} role="region" aria-label="서비스 청사진 표, 가로로 이동">
+            <Head label="Service Blueprint" l1="발견부터 저장까지" l2="현장과 후방을 잇는 청사진" desc="직원 부재 매장에서 첫 방문 외국인 일행의 지도 검색부터 사진 저장까지" />
+            <div className="bp-scroll" data-rv tabIndex={0} role="region" aria-label="서비스 청사진 표 가로로 이동">
               <table className="bp-table">
                 <thead>
                   <tr><th scope="col"><span className="sr">구분</span></th>{BP_STEPS.map((s, i) => (<th scope="col" key={s}><span>{String(i + 1).padStart(2, '0')}</span>{s}</th>))}</tr>
@@ -467,7 +514,7 @@ export default function App() {
         {/* ===== Test ===== */}
         <section id="test" className="sec white test">
           <div className="wrap">
-            <Head label="Test" title="레고 모형 위에서 동선을 네 기준으로 확인" />
+            <Head label="Test" l1="레고 모형 위에서" l2="동선을 네 기준으로 확인" desc="종이와 레고로 만든 매장 모형에 방문객 피규어를 올려 입구에서 저장까지 걷기" />
             <div className="test-grid">
               <figure data-rv>
                 <img src={IMG('lego')} alt="바닥 시간 축과 입구 사인을 올린 종이와 레고 매장 모형, 상단 인물은 흐림 처리" loading="lazy" />
@@ -482,24 +529,19 @@ export default function App() {
           </div>
         </section>
 
-        {/* ===== CTA ===== */}
-        <section className="cta">
-          <div className="wrap">
-            <p className="eb" data-rv>Try It</p>
-            <h2 data-rv>직접 눌러 보는 UrbanEdge</h2>
-            <div className="cta-links" data-rv>
-              <a href={LIVE.web} target="_blank" rel="noreferrer"><b>웹 서비스</b></a>
-              <a href={LIVE.kiosk} target="_blank" rel="noreferrer"><b>키오스크</b></a>
-              <a href={LIVE.dashboard} target="_blank" rel="noreferrer"><b>대시보드</b></a>
+        {/* ===== 마무리: 노랑 전면 ===== */}
+        <section className="closing">
+          <div className="wrap" data-rv>
+            <p className="eb">Thank you</p>
+            <Wordmark className="closing-mark" label="UrbanEdge" />
+            <div className="closing-btns">
+              <a className="btn line" href={LIVE.web} target="_blank" rel="noreferrer">웹 서비스</a>
+              <a className="btn line" href={LIVE.kiosk} target="_blank" rel="noreferrer">키오스크</a>
+              <a className="btn line" href={LIVE.dashboard} target="_blank" rel="noreferrer">대시보드</a>
             </div>
+            <p className="closing-meta">{'경주 황리단길 무인 셀프 사진관 UrbanEdge 외국인 고객 경험 재설계\n2026 월드경주포럼 임팩트 캠퍼스 글로컬 프로그램\n2026. 10. 8.~10. 9. 1박 2일 워크숍'}</p>
           </div>
         </section>
-        <footer className="foot">
-          <div className="wrap">
-            <p>경주 황리단길 무인 셀프 사진관 UrbanEdge 외국인 고객 경험 재설계</p>
-            <p>2026 월드경주포럼 임팩트 캠퍼스 글로컬 프로그램<br />2026. 10. 8.~10. 9. 1박 2일 워크숍</p>
-          </div>
-        </footer>
       </main>
     </>
   );
