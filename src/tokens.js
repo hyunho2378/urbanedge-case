@@ -1,10 +1,10 @@
 // 어반엣지 케이스 스터디 토큰. 색은 노랑, 파랑, 빨강 세 계열과 무채색만 쓴다.
 export const color = {
-  ink: '#111111',
-  yellow: '#FFD821',
-  blue: '#1D4ED8',
+  ink: '#1A1915',
+  night: '#0A0A0A',
+  yellow: '#F5C518',
   red: '#E74135',
-  paper: '#F5F5F5',
+  paper: '#F5F5F2',
   white: '#FFFFFF',
   grey: '#5F6168',
 };

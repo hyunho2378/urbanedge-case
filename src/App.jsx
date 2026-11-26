@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useReveal } from './motion.js';
+import Wordmark from './Wordmark.jsx';
 import {
   LIVE, CHAPTERS, DETAIL, SERVICE_ROWS, OVERVIEW_ROWS, ASIS, OWNER_BLOCK, OWNER_OPEN, INSIGHTS,
   PLATFORMS, ISO_NOTES, COMPARE, EMO_ASIS, EMO_TOBE, N_WEB, N_MAP, N_IG, N_SIGN, N_KIOSK, N_POSTER_K,
@@ -156,7 +157,7 @@ function Nav({ active }) {
   return (
     <header className="nav">
       <div className="nav-top wrap">
-        <a className="brand" href="#intro" aria-label="UrbanEdge 케이스 스터디 처음으로"><b>UrbanEdge</b><span>CX 케이스 스터디</span></a>
+        <a className="brand" href="#intro" aria-label="UrbanEdge 케이스 스터디 처음으로"><Wordmark /><span>CX 케이스 스터디</span></a>
         <nav className="toc" aria-label="목차">
           {CHAPTERS.map(([id, label]) => (<a key={id} href={`#${id}`} className={active === id ? 'on' : ''}>{label}</a>))}
         </nav>
@@ -196,7 +197,7 @@ export default function App() {
           <div className="wrap hero-grid">
             <div className="hero-text">
               <p className="eb" data-rv>CX Design Project</p>
-              <h1 data-rv>외국인 여행자가 혼자 끝까지 찍고 가는 무인 사진관, <em>UrbanEdge</em></h1>
+              <h1 data-rv>외국인 여행자가 혼자 끝까지 찍고 가는 무인 사진관 <em>UrbanEdge</em></h1>
               <p className="hero-sub" data-rv>경주 황리단길 무인 셀프 사진관의 외국인 고객 경험 재설계 프로젝트</p>
               <div className="hero-btns" data-rv>
                 <a className="btn solid" href={LIVE.web} target="_blank" rel="noreferrer">영문 웹 보기</a>
@@ -222,25 +223,25 @@ export default function App() {
         {/* ===== Service ===== */}
         <section className="sec alt">
           <div className="wrap">
-            <Head label="Service" title="경주 황리단길, 시대가 다른 방 세 개의 무인 셀프 사진관" />
+            <Head label="Service" title="경주 황리단길의 시대가 다른 방 세 개짜리 무인 셀프 사진관" />
             <dl className="rows" data-rv>
               {SERVICE_ROWS.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
             </dl>
             <div className="sub-head">
-              <Head label="Overview" title="지도에서 보이지 않고, 방 앞에서도 안내를 받지 못한 사진관" />
+              <Head label="Overview" title="지도에서 보이지 않고 방 앞에서도 안내를 받지 못한 사진관" />
             </div>
             <dl className="rows" data-rv>
               {OVERVIEW_ROWS.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
             </dl>
-            <Src>출처: 네이버 플레이스, 현장 조사 자료, 데스크 리서치 화면 캡처(2026. 10. 4.~6.), 현장 길거리 인터뷰와 운영사 인터뷰(2026. 10. 9.)</Src>
+            <Src>{'출처: 네이버 플레이스와 현장 조사 자료\n데스크 리서치 화면 캡처(2026. 10. 4.~6.)\n현장 길거리 인터뷰와 운영사 인터뷰(2026. 10. 9.)'}</Src>
           </div>
         </section>
 
         {/* ===== As-Is ===== */}
         <section id="asis" className="sec alt asis">
           <div className="wrap">
-            <Head label="As-Is Journey" title="외국인 여행자 마리, 다섯 접점에서 막힌 여정"
-              lead="26세 프랑스 여행자, 한국인 친구와 동행, 사전 검색 없이 황리단길 도착" />
+            <Head label="As-Is Journey" title="외국인 여행자 마리가 다섯 접점에서 막힌 여정"
+              lead="26세 프랑스 여행자가 한국인 친구와 동행해 사전 검색 없이 황리단길에 도착" />
             <div className="aj" data-rv>
               <div className="aj-emo"><Emo values={EMO_ASIS} tone="red" label="고객 감정선" /></div>
               <div className="aj-grid">
@@ -256,7 +257,7 @@ export default function App() {
                 ))}
               </div>
             </div>
-            <Src>출처: 데스크 리서치 구글맵 캡처(2026. 10. 4.~6.), 서비스 사파리와 현장 관찰(2026. 10. 8.~9.), 현장 길거리 인터뷰(2026. 10. 9.). 인용문은 인터뷰 원문. 구글맵 화면은 2026. 11. 26. 다시 확인한 검색 결과</Src>
+            <Src>{'출처: 데스크 리서치 구글맵 캡처(2026. 10. 4.~6.)\n서비스 사파리와 현장 관찰(2026. 10. 8.~9.)\n현장 길거리 인터뷰(2026. 10. 9.) 인용문은 인터뷰 원문\n구글맵 화면은 2026. 11. 26. 다시 확인한 검색 결과'}</Src>
           </div>
         </section>
 
@@ -274,20 +275,20 @@ export default function App() {
                 <ul>{OWNER_OPEN.map((t) => (<li key={t}>{t}</li>))}</ul>
               </div>
             </div>
-            <Src light>출처: 운영사 인터뷰(2026. 10. 9., 35분 녹취)</Src>
+            <Src light>출처: 운영사 인터뷰(2026. 10. 9. 녹취 35분)</Src>
           </div>
         </section>
 
         {/* ===== Define ===== */}
         <section id="define" className="sec white">
           <div className="wrap">
-            <Head label="Define" title="여행자에게 보이지 않고, 사장님 손으로 바꿀 수 없는 무인 사진관" />
+            <Head label="Define" title="여행자에게 보이지 않고 사장님 손으로 바꿀 수 없는 무인 사진관" />
             <ol className="ins" data-rv>
               {INSIGHTS.map((t, i) => (<li key={t}><span>{String(i + 1).padStart(2, '0')}</span><b>{t}</b></li>))}
             </ol>
             <div className="hmw" data-rv>
               <p className="hmw-k">How might we</p>
-              <p className="hmw-t">처음 온 외국인이 어반엣지를 찾아 시작 순서를 알고, 사장님이 개발자 없이 프레임과 가격을 바꿀 수 있는 방법</p>
+              <p className="hmw-t">처음 온 외국인이 어반엣지를 찾아 시작 순서를 알고 사장님이 개발자 없이 프레임과 가격을 바꿀 수 있는 방법</p>
             </div>
             <Src>출처: 인사이트와 문제 정의 정리(2026. 10.)</Src>
           </div>
@@ -310,7 +311,7 @@ export default function App() {
               <p className="iso-h">대합실에서 세 방으로 이어지는 동선</p>
               <Annotated src="iso3d" alt="대합실과 지하철, 노래방, 레트로 방을 담은 어반엣지 매장의 아이소메트릭 3D 배치도" notes={ISO_NOTES} w={660} />
             </div>
-            <Src light>출처: 3D 배치도, 피그마 콘셉트(2026. 10.). 방 사진은 매장 현장 사진</Src>
+            <Src light>출처: 3D 배치도와 피그마 콘셉트(2026. 10.). 방 사진은 매장 현장 사진</Src>
           </div>
         </section>
 
@@ -322,8 +323,8 @@ export default function App() {
 
             <div className="cmp" data-rv>
               <div className="cmp-emo">
-                <Emo values={EMO_TOBE} tone="blue" />
-                <Emo values={EMO_ASIS} tone="red" label="붉은 선 As-Is, 푸른 선 To-Be" />
+                <Emo values={EMO_TOBE} tone="tobe" />
+                <Emo values={EMO_ASIS} tone="red" label="붉은 선 As-Is와 검은 선 To-Be" />
               </div>
               <div className="cmp-grid">
                 {COMPARE.map((c, i) => (
@@ -426,14 +427,14 @@ export default function App() {
               </div>
             </div>
           ))}
-          <div className="wrap"><Src>출처: 어반엣지 영문 웹과 키오스크 배포본(2026. 11. 26. 화면), 피그마 프로토타입과 시안(2026. 10.). 키오스크 인화 사진과 입간판 인물은 흐림 처리</Src></div>
+          <div className="wrap"><Src>{'출처: 어반엣지 영문 웹과 키오스크 배포본(2026. 11. 26. 화면)\n피그마 프로토타입과 시안(2026. 10.)\n키오스크 인화 사진과 입간판 인물은 흐림 처리'}</Src></div>
         </section>
 
         {/* ===== Operations ===== */}
         <section id="ops" className="sec white ops">
           <div className="wrap">
             <Head label="Operations" title="사장님이 숫자로 읽고 직접 고치는 운영 화면"
-              lead="부스 현황, 시간대 매출, 프레임별 판매 확인과 가격, 프레임 직접 변경" />
+              lead="부스 현황과 시간대 매출과 프레임별 판매 확인 그리고 가격과 프레임 직접 변경" />
             <div data-rv>
               <Screen url={LIVE.kiosk} title="UrbanEdge 운영 대시보드" ar="16 / 10" hint="자동 운영 단추를 누르면 부스 세 대가 결제하며 매출이 쌓임">
                 <Annotated src="n-dash-top" alt="부스별 현황, 시간대별 매출, 실시간 결제를 보여 주는 운영 대시보드 화면" notes={N_DASH} w={760} />
@@ -441,13 +442,13 @@ export default function App() {
             </div>
             <div className="pair ops-pair" data-rv>
               <div>
-                <p className="cap">프레임별, 상품별, 결제수단별 판매</p>
+                <p className="cap">프레임별 상품별 결제수단별 판매</p>
                 <Annotated mode="list" src="n-dash-frames" alt="프레임 16종 판매 순위와 상품별 판매, 결제수단 표" notes={N_DASH2} w={900} />
               </div>
             </div>
             <div className="ops-edit-head" data-rv>
               <h3>개발자 없이 바꾸는 가격과 프레임</h3>
-              <p>가격과 프레임은 운영 화면에서 수정, 수정 즉시 키오스크 반영</p>
+              <p>가격과 프레임을 운영 화면에서 수정하면 즉시 키오스크에 반영</p>
             </div>
             <div className="pair" data-rv>
               <div>
@@ -459,15 +460,15 @@ export default function App() {
                 <Annotated mode="list" src="n-ops-frame" alt="이름과 배경색, 글자색, 컷 수를 골라 프레임을 추가하는 화면" notes={N_FRAMEADD} />
               </div>
             </div>
-            <Src>출처: 어반엣지 키오스크 운영 화면 배포본(2026. 11. 26. 자동 운영 화면), 키오스크 관리 프로그램 개발보고서(2026. 10. 9.). 화면의 매출 숫자는 자동 운영 시연 값</Src>
+            <Src>{'출처: 어반엣지 키오스크 운영 화면 배포본(2026. 11. 26. 자동 운영 화면)\n키오스크 관리 프로그램 개발보고서(2026. 10. 9.)\n화면의 매출 숫자는 자동 운영 시연 값'}</Src>
           </div>
         </section>
 
         {/* ===== Blueprint ===== */}
         <section id="blueprint" className="sec alt bp">
           <div className="wrap">
-            <Head label="Service Blueprint" title="발견부터 저장까지, 현장과 후방을 잇는 서비스 청사진"
-              lead="직원 부재 매장, 첫 방문 외국인 일행의 지도 검색부터 사진 저장까지" />
+            <Head label="Service Blueprint" title="발견부터 저장까지 현장과 후방을 잇는 서비스 청사진"
+              lead="직원 부재 매장에서 첫 방문 외국인 일행의 지도 검색부터 사진 저장까지" />
             <div className="bp-scroll" data-rv tabIndex={0} role="region" aria-label="서비스 청사진 표, 가로로 이동">
               <table className="bp-table">
                 <thead>
@@ -491,11 +492,11 @@ export default function App() {
             <div className="test-grid">
               <figure data-rv>
                 <img src={IMG('lego')} alt="바닥 시간 축과 입구 사인을 올린 종이와 레고 매장 모형, 상단 인물은 흐림 처리" loading="lazy" />
-                <figcaption>종이와 레고로 만든 매장 모형, 방문객 피규어와 바닥 시간 축</figcaption>
+                <figcaption>종이와 레고로 만든 매장 모형과 방문객 피규어와 바닥 시간 축</figcaption>
               </figure>
               <div className="test-text" data-rv>
                 <ol>{TEST_CRIT.map(([k, d], i) => (<li key={k}><span>{String(i + 1).padStart(2, '0')}</span><div><b>{k}</b><p>{d}</p></div></li>))}</ol>
-                <p className="test-way"><b>검증 방법</b>Physical Model Walkthrough, Figurine Roleplay, Think Aloud, Owner Review</p>
+                <p className="test-way"><b>검증 방법</b>{'Physical Model Walkthrough\nFigurine Roleplay\nThink Aloud\nOwner Review'}</p>
               </div>
             </div>
             <Src>출처: 레고 모형 워크스루(2026. 10. 9.)</Src>
@@ -516,8 +517,8 @@ export default function App() {
         </section>
         <footer className="foot">
           <div className="wrap">
-            <p>경주 황리단길 무인 셀프 사진관 UrbanEdge, 외국인 고객 경험 재설계</p>
-            <p>2026 월드경주포럼 임팩트 캠퍼스 글로컬 프로그램, 2026. 10. 8.~10. 9. 1박 2일 워크숍</p>
+            <p>경주 황리단길 무인 셀프 사진관 UrbanEdge 외국인 고객 경험 재설계</p>
+            <p>2026 월드경주포럼 임팩트 캠퍼스 글로컬 프로그램<br />2026. 10. 8.~10. 9. 1박 2일 워크숍</p>
           </div>
         </footer>
       </main>
